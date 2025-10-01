@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Question Paper Header -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">{{ paper.subject.name }} - {{ paper.year }}</h4>
+                        <div class="text-end">
+                            <span class="badge bg-light text-dark me-2">{{ paper.get_exam_period_display }}</span>
+                            <span class="badge bg-info">{{ paper.exam_type }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">{{ paper.title }}</h5>
+                    <p class="card-text text-muted">{{ paper.description|default:"Past examination paper for practice and study." }}</p>
+                    
+                    <!-- Paper Information -->
+                    <div class="row text-center mb-3">
+                        <div class="col-md-3">
+                            <div class="border rounded p-2">
+                                <small class="text-muted d-block">Questions</small>
+                                <strong class="text-primary">{{ paper.questions.count }}</strong>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="border rounded p-2">
+                                <small class="text-muted d-block">Total Marks</small>
+                                <strong class="text-success">{{ paper.total_marks }}</strong>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="border rounded p-2">
+                                <small class="text-muted d-block">Duration</small>
+                                <strong class="text-info">{{ paper.duration_minutes }} min</strong>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="border rounded p-2">
+                                <small class="text-muted d-block">Status</small>
+                                {% if paper.is_scraped %}
+                                    <span class="text-success">✓ Available</span>
+                                {% else %}
+                                    <span class="text-warning">⏳ Processing</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Download Links -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-download me-2"></i>Download Papers</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {% if paper.question_paper_file %}
+                                <a href="{{ paper.question_paper_file.url }}" class="btn btn-primary btn-lg w-100" target="_blank">
+                                    <i class="fas fa-file-pdf me-2"></i>Download Question Paper
+                                </a>
+                            {% else %}
+                                <button class="btn btn-secondary btn-lg w-100" disabled>
+                                    <i class="fas fa-file-pdf me-2"></i>Question Paper Not Available
+                                </button>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {% if paper.memo_file %}
+                                <a href="{{ paper.memo_file.url }}" class="btn btn-success btn-lg w-100" target="_blank">
+                                    <i class="fas fa-file-pdf me-2"></i>Download Memo (Answers)
+                                </a>
+                            {% else %}
+                                <button class="btn btn-secondary btn-lg w-100" disabled>
+                                    <i class="fas fa-file-pdf me-2"></i>Memo Not Available
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Questions Preview -->
+            {% if paper.questions.exists %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>Questions Preview</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for question in paper.questions.all|slice:":6" %}
+                        <div class="col-md-6 mb-3">
+                            <div class="border rounded p-3">
+                                <h6 class="text-primary">Question {{ question.question_number }}</h6>
+                                <p class="mb-2">{{ question.text|truncatewords:20 }}</p>
+                                <small class="text-muted">{{ question.marks }} marks</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% if paper.questions.count > 6 %}
+                    <div class="text-center mt-3">
+                        <small class="text-muted">And {{ paper.questions.count|add:"-6" }} more questions...</small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Action Buttons -->
+            <div class="card">
+                <div class="card-body text-center">
+                    <h5 class="mb-3">Ready to Practice?</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <a href="{% url 'start-exam-frontend' paper.pk %}" class="btn btn-primary btn-lg w-100">
+                                <i class="fas fa-play me-2"></i>Start Exam Simulation
+                            </a>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <a href="{% url 'study-mode' %}" class="btn btn-outline-primary btn-lg w-100">
+                                <i class="fas fa-book me-2"></i>Study Mode
+                            </a>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <a href="{% url 'question-paper-list' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Back to All Papers
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Paper Info -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Paper Information</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tr>
+                            <td><strong>Subject:</strong></td>
+                            <td>{{ paper.subject.name }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Year:</strong></td>
+                            <td>{{ paper.year }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Exam Type:</strong></td>
+                            <td>{{ paper.exam_type }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Period:</strong></td>
+                            <td>{{ paper.get_exam_period_display }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Paper Number:</strong></td>
+                            <td>{{ paper.paper_number }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Created:</strong></td>
+                            <td>{{ paper.created_at|date:"M d, Y" }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Related Papers -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-link me-2"></i>Related Papers</h5>
+                </div>
+                <div class="card-body">
+                    {% for related_paper in related_papers %}
+                    <div class="mb-2">
+                        <a href="{% url 'question-paper-detail' related_paper.pk %}" class="text-decoration-none">
+                            <small class="text-muted">{{ related_paper.year }}</small><br>
+                            <strong>{{ related_paper.title|truncatewords:8 }}</strong>
+                        </a>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted small">No related papers found.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Study Tips -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-lightbulb me-2"></i>Study Tips</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled small">
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Read all questions carefully before starting</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Manage your time effectively</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Show all your working for full marks</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Review your answers before submitting</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Practice regularly to improve</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Add any JavaScript functionality here if needed
+document.addEventListener('DOMContentLoaded', function() {
+    // You can add interactive features here
+    console.log('Question paper detail page loaded');
+});
+</script>
+{% endblock %}

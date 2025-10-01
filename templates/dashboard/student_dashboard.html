@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Dashboard - South African Exam Simulator{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-lg-12">
+            <!-- Welcome Section -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-1">Welcome back, {{ user.first_name }}!</h2>
+                            <p class="text-muted mb-0">{{ profile.get_grade_display }} Student</p>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge bg-primary fs-6">{{ profile.school_name|default:"No School" }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Stats -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <i class="fas fa-book fa-2x text-primary mb-2"></i>
+                            <h5>Subjects</h5>
+                            <h3 class="text-primary">6</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <i class="fas fa-file-alt fa-2x text-success mb-2"></i>
+                            <h5>Papers Practiced</h5>
+                            <h3 class="text-success">12</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <i class="fas fa-star fa-2x text-warning mb-2"></i>
+                            <h5>Average Score</h5>
+                            <h3 class="text-warning">78%</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <i class="fas fa-clock fa-2x text-info mb-2"></i>
+                            <h5>Study Time</h5>
+                            <h3 class="text-info">15h</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Quick Actions</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <a href="{% url 'question-paper-list' %}" class="btn btn-primary w-100 py-3">
+                                        <i class="fas fa-play fa-2x mb-2 d-block"></i>
+                                        <h6>Start Practice</h6>
+                                        <small>Take practice exams</small>
+                                    </a>
+                                </div>
+                                <div class="col-md-6">
+                                    <a href="{% url 'study-mode' %}" class="btn btn-success w-100 py-3">
+                                        <i class="fas fa-graduation-cap fa-2x mb-2 d-block"></i>
+                                        <h6>Study Mode</h6>
+                                        <small>Track your progress</small>
+                                    </a>
+                                </div>
+                                <div class="col-md-6">
+                                    <a href="{% url 'profile' %}" class="btn btn-info w-100 py-3">
+                                        <i class="fas fa-user fa-2x mb-2 d-block"></i>
+                                        <h6>My Profile</h6>
+                                        <small>Update your information</small>
+                                    </a>
+                                </div>
+                                <div class="col-md-6">
+                                    <a href="#" class="btn btn-warning w-100 py-3">
+                                        <i class="fas fa-chart-line fa-2x mb-2 d-block"></i>
+                                        <h6>Analytics</h6>
+                                        <small>View detailed reports</small>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4">
+                    <!-- Recent Activity -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h6 class="mb-0">Recent Activity</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item px-0">
+                                    <div class="d-flex justify-content-between">
+                                        <small>Mathematics Practice</small>
+                                        <small class="text-muted">2 hours ago</small>
+                                    </div>
+                                    <small class="text-success">Score: 85%</small>
+                                </div>
+                                <div class="list-group-item px-0">
+                                    <div class="d-flex justify-content-between">
+                                        <small>Physics Exam</small>
+                                        <small class="text-muted">1 day ago</small>
+                                    </div>
+                                    <small class="text-warning">Score: 72%</small>
+                                </div>
+                                <div class="list-group-item px-0">
+                                    <div class="d-flex justify-content-between">
+                                        <small>Chemistry Study</small>
+                                        <small class="text-muted">3 days ago</small>
+                                    </div>
+                                    <small class="text-info">Time: 45 min</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Study Tips -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="mb-0">Study Tips</h6>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-unstyled mb-0">
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    Practice daily for better retention
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    Focus on weak areas identified
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    Take breaks between study sessions
+                                </li>
+                                <li class="mb-0">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    Review past mistakes regularly
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

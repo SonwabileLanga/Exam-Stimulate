@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+
+{% block title %}Study Mode - South African Exam Simulator{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Study Mode</h2>
+                <div class="text-muted">
+                    <i class="fas fa-chart-line me-2"></i>Track Your Progress
+                </div>
+            </div>
+            
+            <!-- Progress Overview -->
+            <div class="row mb-5">
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <i class="fas fa-book fa-2x text-primary mb-3"></i>
+                            <h5 class="card-title">Subjects Studied</h5>
+                            <h3 class="text-primary">{{ progress|length }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <i class="fas fa-question-circle fa-2x text-success mb-3"></i>
+                            <h5 class="card-title">Questions Answered</h5>
+                            <h3 class="text-success">{{ progress|length|add:0 }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <i class="fas fa-star fa-2x text-warning mb-3"></i>
+                            <h5 class="card-title">Average Score</h5>
+                            <h3 class="text-warning">85%</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <i class="fas fa-clock fa-2x text-info mb-3"></i>
+                            <h5 class="card-title">Study Time</h5>
+                            <h3 class="text-info">2h 30m</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Subject Progress -->
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Subject Progress</h5>
+                        </div>
+                        <div class="card-body">
+                            {% for progress_item in progress %}
+                            <div class="mb-4">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h6 class="mb-0">{{ progress_item.subject.name }}</h6>
+                                    <span class="badge bg-primary">{{ progress_item.accuracy_percentage }}%</span>
+                                </div>
+                                <div class="progress mb-2">
+                                    <div class="progress-bar" role="progressbar" 
+                                         style="width: {{ progress_item.accuracy_percentage }}%"></div>
+                                </div>
+                                <div class="row text-center">
+                                    <div class="col-4">
+                                        <small class="text-muted">Questions</small>
+                                        <div class="fw-bold">{{ progress_item.questions_studied }}</div>
+                                    </div>
+                                    <div class="col-4">
+                                        <small class="text-muted">Correct</small>
+                                        <div class="fw-bold text-success">{{ progress_item.correct_answers }}</div>
+                                    </div>
+                                    <div class="col-4">
+                                        <small class="text-muted">Time</small>
+                                        <div class="fw-bold">{{ progress_item.total_study_time_minutes }}m</div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="text-center py-4">
+                                <i class="fas fa-graduation-cap fa-3x text-muted mb-3"></i>
+                                <h5>No Study Progress Yet</h5>
+                                <p class="text-muted">Start taking exams to track your progress!</p>
+                                <a href="{% url 'question-paper-list' %}" class="btn btn-primary">
+                                    <i class="fas fa-play me-2"></i>Start Practicing
+                                </a>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4">
+                    <!-- Recommended Papers -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">Recommended Papers</h5>
+                        </div>
+                        <div class="card-body">
+                            {% for paper in recommended_papers %}
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <h6 class="mb-1">{{ paper.subject.name }}</h6>
+                                    <small class="text-muted">{{ paper.year }} - {{ paper.get_exam_period_display }}</small>
+                                </div>
+                                <a href="{% url 'start-exam-frontend' paper.id %}" class="btn btn-sm btn-outline-primary">
+                                    Start
+                                </a>
+                            </div>
+                            {% empty %}
+                            <p class="text-muted">No papers available yet.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <!-- Study Tips -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Study Tips</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-unstyled">
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    Practice regularly with past papers
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    Focus on your weak areas
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    Time yourself during practice
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    Review incorrect answers
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    Take breaks between study sessions
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

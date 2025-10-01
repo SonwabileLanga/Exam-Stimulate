@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - South African Exam Simulator{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">Master Your Exams</h1>
+                <p class="lead mb-4">
+                    Practice with real past papers from the South African Department of Basic Education. 
+                    Simulate exam conditions and track your progress.
+                </p>
+                <div class="d-grid gap-2 d-md-flex">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'question-paper-list' %}" class="btn btn-light btn-lg">
+                            <i class="fas fa-play me-2"></i>Start Practicing
+                        </a>
+                        <a href="{% url 'study-mode' %}" class="btn btn-outline-light btn-lg">
+                            <i class="fas fa-book me-2"></i>Study Mode
+                        </a>
+                    {% else %}
+                        <a href="{% url 'register' %}" class="btn btn-light btn-lg">
+                            <i class="fas fa-user-plus me-2"></i>Get Started
+                        </a>
+                        <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg">
+                            <i class="fas fa-sign-in-alt me-2"></i>Login
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="text-center">
+                    <i class="fas fa-graduation-cap" style="font-size: 200px; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col-lg-8 mx-auto">
+                <h2 class="fw-bold mb-3">Why Choose Our Platform?</h2>
+                <p class="lead text-muted">
+                    Comprehensive exam preparation tools designed specifically for South African students
+                </p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="mb-3">
+                            <i class="fas fa-file-alt fa-3x text-primary"></i>
+                        </div>
+                        <h5 class="card-title">Real Past Papers</h5>
+                        <p class="card-text">
+                            Access authentic past papers from education.gov.za and wcedeportal.co.za 
+                            spanning multiple years and subjects.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="mb-3">
+                            <i class="fas fa-clock fa-3x text-success"></i>
+                        </div>
+                        <h5 class="card-title">Timed Practice</h5>
+                        <p class="card-text">
+                            Practice under real exam conditions with customizable time limits 
+                            and instant feedback on your performance.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="mb-3">
+                            <i class="fas fa-chart-line fa-3x text-warning"></i>
+                        </div>
+                        <h5 class="card-title">Progress Tracking</h5>
+                        <p class="card-text">
+                            Monitor your improvement with detailed analytics and identify 
+                            areas that need more attention.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Subjects Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col-lg-8 mx-auto">
+                <h2 class="fw-bold mb-3">Available Subjects</h2>
+                <p class="lead text-muted">
+                    Practice with questions from all major subjects
+                </p>
+            </div>
+        </div>
+        
+        <div class="row g-3" id="subjects-container">
+            <!-- Subjects will be loaded dynamically -->
+        </div>
+    </div>
+</section>
+
+<!-- Quick Stats Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-3">
+                <div class="mb-3">
+                    <i class="fas fa-book fa-2x text-primary"></i>
+                </div>
+                <h3 class="fw-bold" id="total-papers">0</h3>
+                <p class="text-muted">Question Papers</p>
+            </div>
+            <div class="col-md-3">
+                <div class="mb-3">
+                    <i class="fas fa-question-circle fa-2x text-success"></i>
+                </div>
+                <h3 class="fw-bold" id="total-questions">0</h3>
+                <p class="text-muted">Questions</p>
+            </div>
+            <div class="col-md-3">
+                <div class="mb-3">
+                    <i class="fas fa-graduation-cap fa-2x text-warning"></i>
+                </div>
+                <h3 class="fw-bold" id="total-subjects">0</h3>
+                <p class="text-muted">Subjects</p>
+            </div>
+            <div class="col-md-3">
+                <div class="mb-3">
+                    <i class="fas fa-calendar fa-2x text-info"></i>
+                </div>
+                <h3 class="fw-bold" id="years-covered">10+</h3>
+                <p class="text-muted">Years Covered</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5 bg-primary text-white">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-lg-8 mx-auto">
+                <h2 class="fw-bold mb-3">Ready to Excel?</h2>
+                <p class="lead mb-4">
+                    Start practicing with real past papers and boost your exam performance
+                </p>
+                <a href="{% url 'question-paper-list' %}" class="btn btn-light btn-lg">
+                    <i class="fas fa-rocket me-2"></i>Get Started Now
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadSubjects();
+    loadStats();
+});
+
+async function loadSubjects() {
+    try {
+        const subjects = await apiCall('/subjects');
+        const container = document.getElementById('subjects-container');
+        
+        subjects.forEach(subject => {
+            const subjectCard = document.createElement('div');
+            subjectCard.className = 'col-md-3 col-sm-6';
+            subjectCard.innerHTML = `
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <h6 class="card-title">${subject.name}</h6>
+                        <small class="text-muted">${subject.code}</small>
+                    </div>
+                </div>
+            `;
+            container.appendChild(subjectCard);
+        });
+        
+        document.getElementById('total-subjects').textContent = subjects.length;
+    } catch (error) {
+        console.error('Failed to load subjects:', error);
+    }
+}
+
+async function loadStats() {
+    try {
+        const papers = await apiCall('/question-papers');
+        document.getElementById('total-papers').textContent = papers.length;
+        
+        // Calculate total questions (this would need a separate API endpoint in a real implementation)
+        let totalQuestions = 0;
+        for (const paper of papers) {
+            totalQuestions += paper.question_count || 0;
+        }
+        document.getElementById('total-questions').textContent = totalQuestions;
+    } catch (error) {
+        console.error('Failed to load stats:', error);
+    }
+}
+</script>
+{% endblock %}

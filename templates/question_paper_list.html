@@ -1,0 +1,276 @@
+{% extends 'base.html' %}
+
+{% block title %}Question Papers - South African Exam Simulator{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2>Question Papers</h2>
+                    <p class="text-muted mb-0">
+                        <i class="fas fa-database me-1"></i>{{ total_papers }} papers available
+                        <span class="mx-2">•</span>
+                        <i class="fas fa-file-pdf me-1"></i>{{ total_pdfs }} PDF files
+                        <span class="mx-2">•</span>
+                        <i class="fas fa-graduation-cap me-1"></i>{{ total_subjects }} subjects
+                    </p>
+                </div>
+                <div class="btn-group">
+                    <a href="{% url 'study-mode' %}" class="btn btn-success">
+                        <i class="fas fa-book me-2"></i>Study Mode
+                    </a>
+                    <a href="{% url 'admin:index' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-cog me-2"></i>Admin Panel
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Search Bar -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form method="GET" class="row g-3">
+                        <div class="col-md-8">
+                            <div class="input-group">
+                                <input type="text" class="form-control" name="search" 
+                                       placeholder="Search for subjects, papers, or topics..." 
+                                       value="{{ search_query }}">
+                                <button class="btn btn-primary" type="submit">
+                                    <i class="fas fa-search me-2"></i>Search
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="button" class="btn btn-outline-secondary" onclick="clearSearch()">
+                                <i class="fas fa-times me-2"></i>Clear
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Filters -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form method="GET" class="row g-3">
+                        <div class="col-md-3">
+                            <label for="subject" class="form-label">Subject</label>
+                            <select class="form-select" id="subject" name="subject">
+                                <option value="">All Subjects</option>
+                                {% for subject in subjects %}
+                                <option value="{{ subject.name }}" {% if current_filters.subject == subject.name %}selected{% endif %}>
+                                    {{ subject.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="year" class="form-label">Year</label>
+                            <select class="form-select" id="year" name="year">
+                                <option value="">All Years</option>
+                                {% for year in years %}
+                                <option value="{{ year }}" {% if current_filters.year == year|stringformat:"s" %}selected{% endif %}>
+                                    {{ year }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="exam_type" class="form-label">Exam Type</label>
+                            <select class="form-select" id="exam_type" name="exam_type">
+                                <option value="">All Types</option>
+                                {% for exam_type in exam_types %}
+                                <option value="{{ exam_type }}" {% if current_filters.exam_type == exam_type %}selected{% endif %}>
+                                    {{ exam_type }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="sort_by" class="form-label">Sort By</label>
+                            <select class="form-select" id="sort_by" name="sort_by">
+                                <option value="year_desc" {% if current_filters.sort_by == 'year_desc' %}selected{% endif %}>Year (Newest First)</option>
+                                <option value="year_asc" {% if current_filters.sort_by == 'year_asc' %}selected{% endif %}>Year (Oldest First)</option>
+                                <option value="subject" {% if current_filters.sort_by == 'subject' %}selected{% endif %}>Subject A-Z</option>
+                                <option value="title" {% if current_filters.sort_by == 'title' %}selected{% endif %}>Title A-Z</option>
+                                <option value="questions" {% if current_filters.sort_by == 'questions' %}selected{% endif %}>Most Questions</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-filter me-2"></i>Apply Filters
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Quick Stats -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body text-center">
+                            <h4>{{ total_papers }}</h4>
+                            <p class="mb-0">Total Papers</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body text-center">
+                            <h4>{{ total_pdfs }}</h4>
+                            <p class="mb-0">PDF Files</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body text-center">
+                            <h4>{{ total_subjects }}</h4>
+                            <p class="mb-0">Subjects</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-warning text-white">
+                        <div class="card-body text-center">
+                            <h4>{{ years|length }}</h4>
+                            <p class="mb-0">Years Covered</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question Papers by Year -->
+            {% if papers_by_year %}
+                {% for year, year_papers in papers_by_year.items %}
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-calendar me-2"></i>{{ year }} Question Papers
+                            <span class="badge bg-light text-dark ms-2">{{ year_papers|length }} papers</span>
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            {% for paper in year_papers %}
+                            <div class="col-lg-4 col-md-6 mb-3">
+                                <div class="card h-100 border">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <h6 class="card-title text-primary">{{ paper.subject.name }}</h6>
+                                            <div class="text-end">
+                                                <span class="badge bg-secondary">{{ paper.get_exam_period_display }}</span>
+                                                <span class="badge bg-info">{{ paper.exam_type }}</span>
+                                            </div>
+                                        </div>
+                                        <p class="card-text text-muted small">{{ paper.title }}</p>
+                                        
+                                        <!-- Paper Info -->
+                                        <div class="row text-center mb-3">
+                                            <div class="col-3">
+                                                <small class="text-muted">Questions</small>
+                                                <div class="fw-bold text-primary">{{ paper.questions.count }}</div>
+                                            </div>
+                                            <div class="col-3">
+                                                <small class="text-muted">Marks</small>
+                                                <div class="fw-bold text-success">{{ paper.total_marks }}</div>
+                                            </div>
+                                            <div class="col-3">
+                                                <small class="text-muted">Duration</small>
+                                                <div class="fw-bold text-info">{{ paper.duration_minutes }}m</div>
+                                            </div>
+                                            <div class="col-3">
+                                                <small class="text-muted">Status</small>
+                                                <div class="fw-bold">
+                                                    {% if paper.is_scraped %}
+                                                        <span class="text-success">✓ Available</span>
+                                                    {% else %}
+                                                        <span class="text-warning">⏳ Processing</span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Memo and Files -->
+                                        <div class="mb-3">
+                                            {% if paper.memo_file %}
+                                                <a href="{{ paper.memo_file.url }}" class="btn btn-success btn-sm me-1" target="_blank">
+                                                    <i class="fas fa-file-pdf me-1"></i>Memo
+                                                </a>
+                                            {% endif %}
+                                            {% if paper.question_paper_file %}
+                                                <a href="{{ paper.question_paper_file.url }}" class="btn btn-outline-primary btn-sm me-1" target="_blank">
+                                                    <i class="fas fa-file-alt me-1"></i>Paper
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                        
+                                        <!-- Action Buttons -->
+                                        <div class="d-grid gap-2">
+                                            <a href="{% url 'question-paper-detail' paper.pk %}" class="btn btn-outline-primary btn-sm">
+                                                <i class="fas fa-eye me-1"></i>View Details
+                                            </a>
+                                            <a href="{% url 'start-exam-frontend' paper.pk %}" class="btn btn-primary btn-sm">
+                                                <i class="fas fa-play me-1"></i>Start Exam
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="col-12">
+                    <div class="text-center py-5">
+                        <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                        <h5>No question papers found</h5>
+                        <p class="text-muted">
+                            {% if search_query %}
+                                No papers found for "{{ search_query }}". 
+                                {% if not papers.exists %}
+                                    We're searching in the background for you!
+                                {% endif %}
+                            {% else %}
+                                Try adjusting your filters or search for specific subjects.
+                            {% endif %}
+                        </p>
+                        <a href="{% url 'admin:index' %}" class="btn btn-primary">
+                            <i class="fas fa-cog me-2"></i>Admin Panel
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function clearSearch() {
+    // Clear search input
+    document.querySelector('input[name="search"]').value = '';
+    
+    // Remove search parameter from URL and reload
+    const url = new URL(window.location);
+    url.searchParams.delete('search');
+    window.location.href = url.toString();
+}
+
+// Auto-refresh when search is in progress
+{% if search_query and not papers.exists %}
+setTimeout(function() {
+    location.reload();
+}, 5000); // Refresh every 5 seconds when searching
+{% endif %}
+</script>
+{% endblock %}
+

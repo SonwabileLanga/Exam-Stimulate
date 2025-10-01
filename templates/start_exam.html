@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}Start Exam - {{ paper.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-play me-2"></i>Start Exam Session
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Paper Information -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5>{{ paper.subject.name }}</h5>
+                            <p class="text-muted">{{ paper.title }}</p>
+                            <ul class="list-unstyled">
+                                <li><strong>Year:</strong> {{ paper.year }}</li>
+                                <li><strong>Type:</strong> {{ paper.get_exam_type_display }}</li>
+                                <li><strong>Period:</strong> {{ paper.get_exam_period_display }}</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="row text-center">
+                                <div class="col-4">
+                                    <div class="border rounded p-3">
+                                        <i class="fas fa-question-circle fa-2x text-primary mb-2"></i>
+                                        <div class="fw-bold">{{ paper.question_count }}</div>
+                                        <small class="text-muted">Questions</small>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="border rounded p-3">
+                                        <i class="fas fa-star fa-2x text-warning mb-2"></i>
+                                        <div class="fw-bold">{{ paper.total_marks }}</div>
+                                        <small class="text-muted">Total Marks</small>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="border rounded p-3">
+                                        <i class="fas fa-clock fa-2x text-success mb-2"></i>
+                                        <div class="fw-bold">{{ paper.duration_minutes }}</div>
+                                        <small class="text-muted">Minutes</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Exam Settings Form -->
+                    <form method="POST" id="exam-settings-form">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="session_name" class="form-label">Session Name</label>
+                                    <input type="text" class="form-control" id="session_name" name="session_name" 
+                                           value="Practice Session - {{ paper.subject.name }} {{ paper.year }}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="time_limit" class="form-label">Time Limit (minutes)</label>
+                                    <input type="number" class="form-control" id="time_limit" name="time_limit" 
+                                           value="{{ paper.duration_minutes }}" min="1" max="300" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="randomize" name="randomize" checked>
+                                    <label class="form-check-label" for="randomize">
+                                        Randomize question order
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="show_answers" name="show_answers">
+                                    <label class="form-check-label" for="show_answers">
+                                        Show answers immediately
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-info mt-4">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Instructions:</strong>
+                            <ul class="mb-0 mt-2">
+                                <li>You can pause and resume the exam at any time</li>
+                                <li>Your progress will be automatically saved</li>
+                                <li>You can flag questions for review</li>
+                                <li>The timer will start when you begin the first question</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                            <a href="{% url 'question-paper-list' %}" class="btn btn-outline-secondary me-md-2">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Papers
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-play me-2"></i>Start Exam
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('exam-settings-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // Show loading state
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Starting Exam...';
+    submitBtn.disabled = true;
+    
+    // Submit form
+    this.submit();
+});
+</script>
+{% endblock %}
